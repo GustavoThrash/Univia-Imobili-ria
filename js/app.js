@@ -59,6 +59,11 @@
     }
   };
 
+  const priceReferenceMarkup = property => {
+    const note = String(property.precoReferencia || '').trim();
+    return note ? `<p class="property-price-reference">${escapeHTML(note)}</p>` : '';
+  };
+
   const statusInfo = status => {
     const value = normalize(status || 'disponivel');
     if (value === 'alugado') return { label: 'Alugado', css: 'alugado' };
@@ -113,6 +118,7 @@
           <p class="property-location"><span class="location-pin" aria-hidden="true">⌖</span>${escapeHTML(property.bairro || 'Ciudad del Este')}, ${escapeHTML(CONFIG.cidade || 'Ciudad del Este')}</p>
           <h3 class="property-title">${escapeHTML(property.titulo || 'Imóvel UNIVIA')}</h3>
           <div class="property-price-row"><strong class="property-price">${formatPrice(property)}</strong><span class="property-period">/ ${escapeHTML(period)}</span></div>
+          ${priceReferenceMarkup(property)}
           <div class="property-facts">${facts}</div>
           <p class="property-description">${escapeHTML(property.descricao || 'Entre em contato para saber mais sobre este imóvel.')}</p>
           <div class="property-actions">
@@ -158,7 +164,11 @@
       if (search && !searchable.includes(search)) return false;
       if (values.bairro && normalize(property.bairro) !== normalize(values.bairro)) return false;
       if (values.tipo && normalize(property.tipo) !== normalize(values.tipo)) return false;
-      if (values.max && Number(property.preco) > Number(values.max)) return false;
+      if (values.max) {
+        const [filterCurrency, filterAmount] = values.max.split(':');
+        const propertyCurrency = String(property.moeda || CONFIG.moedaPadrao || 'USD').toUpperCase();
+        if (propertyCurrency !== filterCurrency || Number(property.preco) > Number(filterAmount)) return false;
+      }
       if (values.quartos !== '') {
         const bedrooms = Number(property.quartos);
         if (values.quartos === '0' && bedrooms !== 0) return false;
@@ -184,6 +194,45 @@
       option.value = String(value);
       option.textContent = String(value);
       select.append(option);
+    });
+  };
+
+  const fillPriceFilter = () => {
+    const select = $('#max');
+    if (!select) return;
+    select.innerHTML = '<option value="">Sem limite</option>';
+    const currencies = [...new Set(publishedProperties().map(property =>
+      String(property.moeda || CONFIG.moedaPadrao || 'USD').toUpperCase()
+    ))];
+    const presets = {
+      USD: [200, 300, 400, 500, 600, 800, 1000, 1500, 2000],
+      PYG: [500000, 750000, 1000000, 1250000, 1500000, 1750000, 2000000, 2500000, 3000000, 4000000, 5000000]
+    };
+    const symbols = { USD: 'US$', PYG: '₲' };
+    currencies.forEach(currency => {
+      const properties = publishedProperties().filter(property =>
+        String(property.moeda || CONFIG.moedaPadrao || 'USD').toUpperCase() === currency
+      );
+      const highest = Math.max(...properties.map(property => Number(property.preco) || 0));
+      const values = (presets[currency] || []).filter(value => value < highest || value === highest);
+      if (!values.length && highest > 0) values.push(highest);
+      if (highest > 0 && !values.some(value => value >= highest)) {
+        const step = currency === 'PYG' ? 500000 : 100;
+        values.push(Math.ceil(highest / step) * step);
+      }
+      if (!values.length) return;
+      const group = document.createElement('optgroup');
+      group.label = currency === 'PYG' ? 'Preços em guaranis' : currency === 'USD' ? 'Preços em dólares' : `Preços em ${currency}`;
+      values.forEach(value => {
+        const option = document.createElement('option');
+        option.value = `${currency}:${value}`;
+        const formatted = currency === 'PYG'
+          ? new Intl.NumberFormat('es-PY', { maximumFractionDigits: 0 }).format(value)
+          : new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(value);
+        option.textContent = `Até ${symbols[currency] || currency + ' '}${formatted}`;
+        group.append(option);
+      });
+      select.append(group);
     });
   };
 
@@ -216,6 +265,10 @@
   };
 
   const mapMarkup = property => {
+    const suppliedUrl = String(property.mapa || '').trim();
+    if (/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]+(?:\?.*)?$/i.test(suppliedUrl)) {
+      return `<a class="button button-card" href="${escapeHTML(suppliedUrl)}" target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>`;
+    }
     if (!isValidCoordinate(property.lat, property.lng)) return '';
     const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${property.lat},${property.lng}`)}`;
     return `<a class="button button-card" href="${url}" target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>`;
@@ -246,7 +299,7 @@
       ['Quartos', Number(property.quartos) === 0 ? 'Studio' : (property.quartos ?? '—')],
       ['Banheiros', property.banheiros ?? '—'],
       ['Área', property.area ? `${property.area} m²` : 'Não informada'],
-      ['Mobília', property.mobiliado ? 'Mobiliado' : 'Não mobiliado']
+      ['Mobília', property.mobiliado === true ? 'Mobiliado' : property.mobiliado === false ? 'Não mobiliado' : 'Não informado']
     ];
     const features = Array.isArray(property.diferenciais)
       ? property.diferenciais.filter(Boolean).map(feature => `<span>${escapeHTML(feature)}</span>`).join('')
@@ -261,7 +314,8 @@
           <h2 id="dialogTitle">${escapeHTML(property.titulo)}</h2>
           <p class="property-location"><span class="location-pin" aria-hidden="true">⌖</span>${escapeHTML(property.bairro || 'Ciudad del Este')}, ${escapeHTML(CONFIG.cidade || 'Ciudad del Este')}</p>
           <div class="dialog-price">${formatPrice(property)} <small>/ ${escapeHTML(property.periodo || 'mês')}</small></div>
-          <p>${escapeHTML(property.descricao || 'Entre em contato para saber mais sobre este imóvel.')}</p>
+          ${priceReferenceMarkup(property)}
+          <p class="dialog-description">${escapeHTML(property.descricao || 'Entre em contato para saber mais sobre este imóvel.')}</p>
           <div class="dialog-facts">${facts.map(([label, value]) => `<div class="dialog-fact"><strong>${escapeHTML(value)}</strong>${label}</div>`).join('')}</div>
           ${features ? `<div class="dialog-features">${features}</div>` : ''}
           <div class="dialog-buttons">
@@ -361,6 +415,7 @@
   // Filters
   fillSelect('bairro', 'bairro');
   fillSelect('tipo', 'tipo');
+  fillPriceFilter();
   FILTER_IDS.forEach(id => $('#' + id).addEventListener('input', render));
   $('#incluirIndisponiveis').addEventListener('change', render);
   const clearFilters = () => {

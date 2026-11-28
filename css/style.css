@@ -178,6 +178,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .location-pin { color: var(--blue); font-size: 14px; line-height: 1; }
 .property-title { display: -webkit-box; min-height: 46px; margin: 0 0 12px; overflow: hidden; color: var(--navy); font: 800 15px/1.45 var(--display); letter-spacing: -.025em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .property-price-row { display: flex; align-items: baseline; gap: 5px; padding-bottom: 14px; border-bottom: 1px solid #edf2f6; }
+
+/* Referência de conversão opcional exibida abaixo do aluguel */
+.property-price-reference {
+  margin: -7px 0 12px;
+  color: #8094a7;
+  font-size: 9px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+.dialog-info .property-price-reference {
+  margin: -9px 0 14px;
+  max-width: 480px;
+  font-size: 11px;
+}
+.dialog-description {
+  white-space: pre-line;
+}
 .property-price { color: var(--blue); font: 800 21px/1.2 var(--display); letter-spacing: -.035em; }
 .property-period { color: #97a5b2; font-size: 9px; }
 .property-facts { display: flex; flex-wrap: wrap; gap: 9px 13px; padding: 13px 0 12px; color: #687d91; font-size: 9px; font-weight: 600; }
