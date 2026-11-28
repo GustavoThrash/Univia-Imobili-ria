@@ -9,7 +9,7 @@ Site estático em HTML, CSS e JavaScript, preparado para publicação no **GitHu
 - Cabeçalho fixo com navegação simplificada e menu móvel.
 - Hero institucional, apresentação dos serviços, etapas do atendimento, seção sobre a UNIVIA e chamada para contato.
 - Sistema de motion design com flutuação acentuada da marca, halos animados, órbitas, brilho, microinterações e efeitos de hover.
-- Anúncio demonstrativo com fotos ilustrativas locais para o primeiro carregamento do catálogo.
+- Cadastro real do apartamento no Edifício GM, bairro Boquerón 2, com seis fotos locais, preço em guaranis e link para o Google Maps.
 - Catálogo em cartões com foto de capa, preço, localização, características e disponibilidade.
 - Detalhes do imóvel em janela própria, galeria com miniaturas, navegação por setas/teclado e vídeo.
 - Busca por palavras e filtros por bairro, tipo, preço e quantidade de quartos.
@@ -31,7 +31,7 @@ Para trocar o número futuramente, edite esse campo sem `+`, espaços ou traços
 
 ## 2. Cadastre um imóvel
 
-Edite o arquivo `dados/imoveis.js`. Copie um dos objetos de exemplo e substitua os dados. O catálogo contém um imóvel fictício demonstrativo (`demonstracao: true`, `publicado: true`) para que você veja o site funcionando. Os dados e as imagens são ilustrativos; substitua-os ou defina `publicado: false` antes de divulgar o site a clientes.
+Edite o arquivo `dados/imoveis.js`. Copie um dos objetos de exemplo e substitua os dados. O catálogo já contém o apartamento real no Edifício GM, bairro Boquerón 2. O cadastro fictício de demonstração permanece no arquivo, mas está oculto com `publicado: false`.
 
 Para publicar o imóvel depois de preencher os dados reais, altere:
 
@@ -39,7 +39,7 @@ Para publicar o imóvel depois de preencher os dados reais, altere:
 publicado: true
 ```
 
-Exemplo de cadastro:
+Exemplo de estrutura de cadastro:
 
 ```js
 {
@@ -54,7 +54,7 @@ Exemplo de cadastro:
   quartos: 0,                           // 0 = studio
   banheiros: 1,
   area: 32,
-  mobiliado: true,
+  mobiliado: true,                     // true, false ou omita se não souber
   status: "disponivel",                // disponivel, reservado ou alugado
   descricao: "Descrição real do imóvel...",
   diferenciais: ["Ar-condicionado", "Garagem", "Lavanderia"],
@@ -63,10 +63,12 @@ Exemplo de cadastro:
     "fotos/studio-centro-01/2.jpg"
   ],
   video: "",                           // link do YouTube ou caminho para .mp4/.webm
+  mapa: "https://maps.app.goo.gl/...", // link do Google Maps (opcional)
   lat: null,                            // latitude real (opcional)
   lng: null,                            // longitude real (opcional)
   atualizadoEm: "2026-11-28",          // formato AAAA-MM-DD
-  destaque: true
+  destaque: true,
+  precoReferencia: "Aproximadamente R$ 1.650; câmbio pode variar." // observação opcional
 }
 ```
 
@@ -86,11 +88,11 @@ Se um imóvel ainda não tiver fotos, o site mostra um espaço visual da própri
 
 - **YouTube:** cole o link do vídeo no campo `video`. O site reconhece links comuns do YouTube e exibe o vídeo nos detalhes do imóvel.
 - **Vídeo próprio:** coloque um arquivo `.mp4` ou `.webm` dentro da pasta do imóvel e informe o caminho, por exemplo `fotos/studio-centro-01/tour.mp4`.
-- **Mapa:** informe `lat` e `lng` com as coordenadas reais para mostrar o botão “Ver localização no mapa”. Sem coordenadas, o botão não aparece.
+- **Mapa:** informe `mapa` com um link curto do Google Maps (`https://maps.app.goo.gl/...`) ou `lat` e `lng` com as coordenadas reais. O site exibirá o botão “Ver localização no mapa”.
 
 ## 5. Atualize a disponibilidade
 
-O campo `status` aceita:
+O filtro de preço cria opções separadas por moeda (guaranis e dólares), para não comparar diretamente valores de moedas diferentes. O campo `status` aceita:
 
 - `"disponivel"` — aparece no catálogo normalmente.
 - `"reservado"` — aparece quando o visitante marcar a opção para incluir imóveis indisponíveis.
@@ -111,7 +113,7 @@ Sempre que alterar `dados/imoveis.js`, adicionar fotos ou mudar o site, faça co
 
 ## Administração e limites
 
-Este projeto é um site estático. Para manter a compatibilidade com o GitHub Pages, os cadastros ficam no arquivo `dados/imoveis.js`; não existe painel administrativo com login nem banco de dados. Para adicionar, editar ou remover imóveis, edite esse arquivo e publique as alterações no GitHub.
+Este projeto é um site estático. Para manter a compatibilidade com o GitHub Pages, os cadastros ficam no arquivo `dados/imoveis.js`; não existe painel administrativo com login nem banco de dados. Para adicionar, editar ou remover imóveis, edite esse arquivo e publique as alterações no GitHub. Quando `mobiliado` for omitido, a ficha mostra “Não informado”.
 
 ## Estrutura de pastas
 
@@ -128,9 +130,25 @@ univia-imobiliaria/
 ├── dados/
 │   └── imoveis.js
 ├── fotos/
-│   └── <id-do-imovel>/
+│   ├── apartamento-boqueron-2-lago/\n│   │   ├── 1.jpg ... 6.jpg\n│   │   └── LEIA-ME.txt\n│   └── <id-do-imovel>/
 └── js/
     └── app.js
 ```
 
-**Antes de divulgar o link:** confira o WhatsApp, substitua ou remova os cadastros de exemplo, publique apenas imóveis reais e teste o site pelo endereço do GitHub Pages em um celular.
+**Antes de divulgar o link:** confira o preço e as condições do anúncio, teste as seis fotos, o botão do mapa e o WhatsApp pelo endereço do GitHub Pages em um celular.
+
+
+## Imóvel já cadastrado nesta versão
+
+- **Apartamento compacto próximo ao Lago da República**
+- Edifício GM, Rua Ñanduti, bairro Boquerón 2, Ciudad del Este.
+- Aluguel: **₲ 1.800.000/mês**.
+- Referência informada: aproximadamente **R$ 1.650**, sujeita à variação cambial.
+- 1 quarto, cozinha ampla, banheiro e ar-condicionado.
+- Água e coleta de lixo incluídas; energia elétrica à parte.
+- Garantia equivalente a um aluguel, com possibilidade de dividir em 2 parcelas.
+- Taxa imobiliária equivalente a um aluguel, também com possibilidade de dividir em 2 parcelas.
+- Seis fotos em `fotos/apartamento-boqueron-2-lago/`.
+- Botão de mapa vinculado ao link fornecido no cadastro.
+
+O imóvel de demonstração anterior foi mantido no arquivo, mas está desativado (`publicado: false`) e não aparece aos visitantes.

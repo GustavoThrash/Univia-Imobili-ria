@@ -1,3 +1,1 @@
-ATENÇÃO: o imóvel Studio mobiliado contemporâneo é FICTÍCIO.
-O preço, a localização, a metragem, os diferenciais e as imagens são ilustrativos.
-Substitua o anúncio por um imóvel real ou defina publicado: false em dados/imoveis.js antes de divulgar o site.
+O catálogo desta versão já contém um imóvel real publicado: apartamento no Edifício GM, bairro Boquerón 2.\nO anúncio demonstrativo foi desativado (publicado: false). Confira preço, condições, fotos e link do mapa antes de divulgar.\n
