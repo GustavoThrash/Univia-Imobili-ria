@@ -538,3 +538,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .brand:hover .brand-symbol,.property-card:hover,.step-card:hover,.about-brand-card:hover { transform:none !important; }
   [data-reveal] { filter:none !important; }
 }
+
+/* Entrada discreta para o painel administrativo: somente abre a tela de login. */
+.admin-access { margin-left:0; color:#8fa2b4; font-size:9px; font-weight:700; text-decoration:none; transition:color .2s ease; white-space:nowrap; }
+.admin-access:hover { color:var(--blue); }
+.admin-access span { color:var(--blue); }
+@media(max-width:760px) { .admin-access { order:4; margin-left:0; } }

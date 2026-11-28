@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5faff">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administração | UNIVIA Imobiliária</title>
+  <link rel="icon" type="image/png" href="assets/univia-simbolo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="dados/imoveis.js"></script>
+  <script src="assets/jszip.min.js"></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <a class="admin-brand" href="index.html" aria-label="Voltar ao site da UNIVIA">
+        <img src="assets/univia-simbolo.png" alt="">
+        <span><strong>UNIVIA</strong><small>IMOBILIÁRIA</small></span>
+      </a>
+      <a class="back-site" href="index.html"><span aria-hidden="true">←</span> Voltar ao site</a>
+    </header>
+
+    <main>
+      <section class="login-wrap" id="loginGate">
+        <div class="login-card">
+          <div class="login-symbol"><img src="assets/univia-simbolo.png" alt="Símbolo UNIVIA"></div>
+          <p class="eyebrow">ÁREA RESTRITA</p>
+          <h1>Bem-vindo ao <span>administrador.</span></h1>
+          <p class="login-intro">Entre com sua senha para gerenciar os imóveis da UNIVIA.</p>
+          <form id="loginForm" class="login-form">
+            <label for="adminPassword">Senha de administrador</label>
+            <div class="password-wrap">
+              <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+              <button type="button" id="togglePassword" class="toggle-password" aria-label="Mostrar senha">◉</button>
+            </div>
+            <p class="login-error" id="loginError" role="alert" hidden>Senha incorreta. Confira e tente novamente.</p>
+            <button class="primary-button login-button" type="submit">Acessar painel <span aria-hidden="true">↗</span></button>
+          </form>
+          <p class="login-footnote"><span class="lock-icon" aria-hidden="true">⌑</span> Acesso administrativo da UNIVIA</p>
+        </div>
+        <p class="login-bottom">UNIVIA IMOBILIÁRIA <span>·</span> CIUDAD DEL ESTE, PARAGUAI</p>
+      </section>
+
+      <section class="dashboard" id="adminApp" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <p class="eyebrow">PAINEL DE CONTROLE</p>
+            <h1>Gerencie seus <span>imóveis.</span></h1>
+            <p class="dashboard-subtitle">Cadastre, atualize e prepare os arquivos para publicar no GitHub Pages.</p>
+          </div>
+          <button class="quiet-button logout-button" id="logoutButton" type="button">Sair <span aria-hidden="true">↗</span></button>
+        </div>
+
+        <div class="local-notice">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <div><strong>Modo de edição local</strong><p>Suas alterações ficam salvas neste navegador. Ao terminar, clique em “Baixar pacote para GitHub” e envie o ZIP extraído para a raiz do repositório.</p></div>
+        </div>
+
+        <div class="stats-grid" aria-label="Resumo dos imóveis">
+          <article class="stat-card"><span>Total cadastrados</span><strong id="statTotal">0</strong><small>Todos os registros</small></article>
+          <article class="stat-card"><span>Publicados</span><strong id="statPublished">0</strong><small>Visíveis no site</small></article>
+          <article class="stat-card"><span>Disponíveis</span><strong id="statAvailable">0</strong><small>Para novos interessados</small></article>
+        </div>
+
+        <div class="admin-grid">
+          <section class="panel form-panel" aria-labelledby="formTitle">
+            <div class="panel-heading">
+              <div><p class="eyebrow">CADASTRO</p><h2 id="formTitle">Adicionar imóvel</h2><p>Preencha os dados do anúncio.</p></div>
+              <span class="panel-icon" aria-hidden="true">＋</span>
+            </div>
+            <form id="propertyForm" class="property-form">
+              <input type="hidden" id="editingId" value="">
+              <div class="field full-field"><label for="title">Título do anúncio *</label><input id="title" required maxlength="100" placeholder="Ex.: Apartamento próximo ao Lago da República"></div>
+              <div class="field"><label for="propertyId">Identificador do imóvel *</label><input id="propertyId" required maxlength="70" placeholder="apartamento-centro-01"><small>Use letras minúsculas, números e hífens.</small></div>
+              <div class="field"><label for="type">Tipo de imóvel *</label><select id="type" required><option>Apartamento</option><option>Studio</option><option>Kitnet</option><option>Casa</option><option>Quarto</option><option>Residência estudantil</option><option>Outro</option></select></div>
+              <div class="field"><label for="neighborhood">Bairro / região *</label><input id="neighborhood" required placeholder="Ex.: Boquerón 2"></div>
+              <div class="field"><label for="status">Disponibilidade</label><select id="status"><option value="disponivel">Disponível</option><option value="reservado">Reservado</option><option value="alugado">Alugado</option></select></div>
+              <div class="field"><label for="price">Preço do aluguel *</label><input id="price" type="number" min="0" step="1" required placeholder="1800000"></div>
+              <div class="field"><label for="currency">Moeda</label><select id="currency"><option value="PYG">Guaranis (₲)</option><option value="USD">Dólares (US$)</option></select></div>
+              <div class="field"><label for="period">Período</label><select id="period"><option value="mês">Por mês</option><option value="dia">Por dia</option><option value="semana">Por semana</option><option value="única vez">Valor único</option></select></div>
+              <div class="field"><label for="bedrooms">Quartos</label><input id="bedrooms" type="number" min="0" step="1" value="1"></div>
+              <div class="field"><label for="bathrooms">Banheiros</label><input id="bathrooms" type="number" min="0" step="1" value="1"></div>
+              <div class="field"><label for="area">Área (m²)</label><input id="area" type="number" min="0" step="0.1" placeholder="Opcional"></div>
+              <div class="field"><label for="furnished">Mobília</label><select id="furnished"><option value="unknown">Não informado</option><option value="yes">Mobiliado</option><option value="no">Não mobiliado</option></select></div>
+              <div class="field full-field"><label for="priceReference">Observação de preço (opcional)</label><input id="priceReference" maxlength="180" placeholder="Ex.: Aproximadamente R$ 1.650; câmbio pode variar."></div>
+              <div class="field full-field"><label for="description">Descrição completa *</label><textarea id="description" rows="5" required placeholder="Descreva o imóvel, a localização e as condições de locação..."></textarea></div>
+              <div class="field full-field"><label for="features">Diferenciais</label><textarea id="features" rows="3" placeholder="Um diferencial por linha. Ex.:\nAr-condicionado\nÁgua incluída\nPróximo às universidades"></textarea><small>Digite um item por linha.</small></div>
+              <div class="field full-field"><label for="mapUrl">Link do Google Maps (opcional)</label><input id="mapUrl" type="url" placeholder="https://maps.app.goo.gl/..."></div>
+              <div class="field full-field"><label for="videoUrl">Link de vídeo (opcional)</label><input id="videoUrl" type="url" placeholder="Link do YouTube ou vídeo hospedado no site"></div>
+
+              <div class="field full-field photo-field">
+                <label for="photos">Fotos do imóvel</label>
+                <div class="upload-zone"><span class="upload-icon" aria-hidden="true">＋</span><strong>Selecione as fotos</strong><small>JPG, PNG ou WebP · Você pode selecionar várias imagens</small><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+                <div class="photo-preview" id="photoPreview" aria-live="polite"></div>
+                <label class="check-row"><input id="replacePhotos" type="checkbox"><span>Substituir a galeria atual pelas novas fotos</span></label>
+                <small id="existingPhotosNote">A primeira foto será usada como capa do anúncio.</small>
+              </div>
+
+              <div class="form-switches full-field">
+                <label class="check-row"><input id="published" type="checkbox" checked><span>Publicar no catálogo para os clientes</span></label>
+                <label class="check-row"><input id="featured" type="checkbox"><span>Destacar este imóvel no catálogo</span></label>
+              </div>
+              <div class="form-actions full-field">
+                <button class="primary-button" type="submit" id="savePropertyButton">Salvar imóvel <span aria-hidden="true">↗</span></button>
+                <button class="quiet-button" type="button" id="cancelEditButton">Limpar formulário</button>
+              </div>
+              <p class="form-help full-field">* Campos obrigatórios. As alterações são guardadas neste navegador até você exportar o pacote.</p>
+            </form>
+          </section>
+
+          <section class="panel list-panel" aria-labelledby="listTitle">
+            <div class="panel-heading list-heading">
+              <div><p class="eyebrow">SEU CATÁLOGO</p><h2 id="listTitle">Imóveis cadastrados</h2><p>Edite, publique ou remova seus anúncios.</p></div>
+              <span class="panel-count" id="listCount">0</span>
+            </div>
+            <div class="property-list" id="adminPropertyList"></div>
+            <div class="empty-admin" id="emptyAdmin" hidden><span aria-hidden="true">⌂</span><strong>Nenhum imóvel cadastrado ainda.</strong><p>Use o formulário ao lado para adicionar o primeiro anúncio.</p></div>
+            <div class="export-card">
+              <div class="export-symbol" aria-hidden="true">↓</div>
+              <div><strong>Pronto para atualizar o site?</strong><p>Gere um ZIP com o catálogo atualizado e as fotos adicionadas.</p></div>
+              <button class="primary-button export-button" id="exportButton" type="button"><span aria-hidden="true">⇩</span> Baixar pacote para GitHub</button>
+              <p class="export-status" id="exportStatus" role="status" aria-live="polite">O pacote incluirá os dados e apenas as novas fotos necessárias.</p>
+            </div>
+            <button class="restore-button" type="button" id="restoreButton">Descartar alterações locais e recarregar a versão publicada</button>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="admin-footer">UNIVIA IMOBILIÁRIA <span>·</span> CIUDAD DEL ESTE, PARAGUAI</footer>
+  </div>
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+</body>
+</html>
